@@ -19,7 +19,6 @@
       --surface-elevated: #17233D;
       --surface-inset: #0E1629;
       --border: rgba(148, 178, 226, 0.12);
-      --border-strong: rgba(148, 178, 226, 0.24);
       --sky: #38BDF8;
       --accent: #FFD43B;
       --green: #34D399;
@@ -42,7 +41,7 @@
 
     .touch-pill {
       touch-action: manipulation;
-      transition: transform 0.15s var(--ease), background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: transform 0.14s var(--ease), background-color 0.14s, border-color 0.14s, opacity 0.14s;
       white-space: nowrap;
     }
     .touch-pill:active {
@@ -52,7 +51,7 @@
     .card-item {
       background: var(--surface);
       border: 1px solid var(--border);
-      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.15s var(--ease);
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
     }
     .card-item.is-next {
       background: #14213D;
@@ -61,7 +60,11 @@
     }
     .card-item.is-selected {
       border-color: var(--accent) !important;
-      box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.4);
+      box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.45);
+    }
+    .card-item.is-moved {
+      border-color: #FFD43B !important;
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.55);
     }
 
     #map-wrapper {
@@ -72,7 +75,6 @@
       width: 100%;
     }
 
-    /* Leaflet 팝업 다크 테마 커스텀 */
     .leaflet-popup-content-wrapper {
       background: #121B30 !important;
       color: #F8FAFC !important;
@@ -110,32 +112,32 @@
 </head>
 <body class="min-h-screen flex flex-col pb-44">
 
-  <!-- ==================== 상단 슬림 헤더 ==================== -->
-  <header class="bg-[#0B1222]/90 backdrop-blur-xl border-b border-slate-800/80 px-3 py-2 sticky top-0 z-40 flex justify-between items-center gap-1.5">
-    <div class="flex items-center gap-2 min-w-0">
+  <!-- ==================== 상단 슬림 헤더 (줄바꿈 방지) ==================== -->
+  <header class="bg-[#0B1222]/90 backdrop-blur-xl border-b border-slate-800/80 px-2.5 py-2 sticky top-0 z-40 flex justify-between items-center gap-1">
+    <div class="flex items-center gap-1.5 min-w-0 flex-shrink-0">
       <button onclick="focusDepotOnMap()" class="touch-pill w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 text-sm flex-shrink-0" title="거점 위치 보기">
         <i class="fa-solid fa-cube"></i>
       </button>
       <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 class="font-extrabold text-[15px] text-white tracking-tight">아이스박스</h1>
-          <span class="text-[10px] bg-sky-500/15 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-bold">관제</span>
+        <div class="flex items-center gap-1 whitespace-nowrap">
+          <h1 class="font-extrabold text-[14px] text-white tracking-tight whitespace-nowrap">아이스박스</h1>
+          <span class="text-[9.5px] bg-sky-500/15 text-sky-300 border border-sky-400/30 px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap">관제</span>
         </div>
-        <p class="text-[10px] text-slate-400 font-medium" id="current-clock">시각 동기화 중...</p>
+        <p class="text-[9.5px] text-slate-400 font-medium whitespace-nowrap" id="current-clock">시각 동기화 중...</p>
       </div>
     </div>
     
-    <div class="flex items-center gap-1.5 flex-shrink-0">
-      <button onclick="openJsonImportModal()" class="touch-pill bg-emerald-500 text-slate-950 text-[11.5px] px-3 h-8 rounded-full font-extrabold flex items-center gap-1 shadow-sm">
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button onclick="openJsonImportModal()" class="touch-pill bg-emerald-500 text-slate-950 text-[11px] px-2.5 h-8 rounded-full font-extrabold flex items-center gap-1 shadow-sm">
         <i class="fa-solid fa-file-import text-[10px]"></i><span>배차등록</span>
       </button>
-      <button onclick="openStopEditModal(-1)" class="touch-pill bg-sky-500 text-slate-950 text-[11.5px] px-2.5 h-8 rounded-full font-extrabold flex items-center gap-1">
+      <button onclick="openStopEditModal(-1)" class="touch-pill bg-sky-500 text-slate-950 text-[11px] px-2 h-8 rounded-full font-extrabold flex items-center gap-0.5">
         <i class="fa-solid fa-plus text-[10px]"></i><span>추가</span>
       </button>
-      <button onclick="openTetrisModal()" class="touch-pill bg-[#17233D] text-amber-300 border border-amber-400/30 text-[11.5px] px-2.5 h-8 rounded-full font-bold">
+      <button onclick="openTetrisModal()" class="touch-pill bg-[#17233D] text-amber-300 border border-amber-400/30 text-[11px] px-2 h-8 rounded-full font-bold">
         상차
       </button>
-      <button onclick="clearAllStops()" class="touch-pill bg-[#17233D] text-rose-300 border border-rose-400/25 text-[11.5px] px-2.5 h-8 rounded-full font-bold" title="전체 비우기">
+      <button onclick="clearAllStops()" class="touch-pill bg-[#17233D] text-rose-300 border border-rose-400/25 text-[11px] px-2 h-8 rounded-full font-bold" title="전체 비우기">
         비우기
       </button>
     </div>
@@ -164,7 +166,10 @@
   <!-- ==================== 정렬 & 시간 설정 컨트롤 바 ==================== -->
   <div class="px-3 py-1.5 flex justify-between items-center gap-1.5 overflow-x-auto">
     <div class="flex items-center gap-1.5 flex-shrink-0">
-      <button onclick="optimizeRoute2Opt()" id="btn-sort-ai" class="touch-pill px-3 h-7 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm">
+      <button onclick="openReorderModal()" class="touch-pill px-3 h-7 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow-sm">
+        <i class="fa-solid fa-arrow-up-short-wide text-[10px]"></i>순서편집
+      </button>
+      <button onclick="optimizeRoute2Opt()" id="btn-sort-ai" class="touch-pill px-2.5 h-7 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm">
         <i class="fa-solid fa-bolt text-amber-300 text-[10px]"></i>최단코스
       </button>
       <button onclick="sortByRecommendedCourse()" id="btn-sort-course" class="touch-pill px-2.5 h-7 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[11px] font-bold">
@@ -194,7 +199,6 @@
   <!-- ==================== [탭 1: 관제·상세 지도 뷰] ==================== -->
   <div id="view-control" class="flex-1 flex flex-col">
     
-    <!-- 지도 컨트롤 헤더 바 (언제든 원터치로 열기/닫기/확대 가능) -->
     <div id="map-header-bar" class="px-3 pt-1 pb-1.5 flex items-center justify-between gap-2 scroll-mt-14">
       <div class="flex items-center gap-1.5">
         <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
@@ -205,7 +209,6 @@
         </span>
       </div>
 
-      <!-- 3단 지도 크기 조절 세그먼트 (닫기 / 기본 / 크게) -->
       <div class="flex items-center bg-[#121B30] p-0.5 rounded-full border border-slate-800">
         <button onclick="setMapMode(2)" id="map-mode-2" class="touch-pill px-2.5 py-1 rounded-full text-[10.5px] font-bold text-slate-400">
           지도닫기
@@ -219,21 +222,18 @@
       </div>
     </div>
 
-    <!-- 지도 컨테이너 -->
     <section id="map-section" class="px-3 pb-2.5 relative isolate z-0 transition-all">
       <div id="map-wrapper" class="h-[245px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-xl relative bg-[#121B30]">
         <div id="map"></div>
 
-        <!-- 좌측 상단: 전체코스 보기 -->
         <button onclick="fitAllMarkers()" class="touch-pill absolute top-2.5 left-2.5 z-[500] bg-[#0B1222]/90 backdrop-blur-md text-sky-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-700/80 shadow-lg flex items-center gap-1.5">
           <i class="fa-solid fa-route"></i><span>전체코스</span>
         </button>
 
-        <!-- 지도 하단: 선택된 핀 배송지 위치/정보 퀵 프리뷰 배너 -->
         <div id="map-selected-banner" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-[#0B1222]/95 backdrop-blur-xl border border-sky-400/50 rounded-xl p-2.5 shadow-2xl flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1 cursor-pointer" onclick="scrollToSelectedCard()">
             <div class="flex items-center gap-1.5">
-              <span id="msb-box" class="bg-sky-500 text-slate-950 text-[10.5px] font-black px-1.5 py-0.5 rounded-md">#1</span>
+              <span id="msb-box" class="bg-sky-500 text-slate-950 text-[10.5px] font-black px-1.5 py-0.5 rounded-md whitespace-nowrap">#1</span>
               <span id="msb-name" class="text-xs font-extrabold text-white truncate">배송지명</span>
               <span id="msb-eta" class="text-[11px] font-bold text-emerald-400 flex-shrink-0">08:40</span>
             </div>
@@ -251,7 +251,6 @@
       </div>
     </section>
 
-    <!-- 상세 배송지 카드 목록 (배송지 정보 가독성 최우선 배치) -->
     <main class="flex-1 px-3 space-y-2.5 pb-6" id="card-list-container"></main>
   </div>
 
@@ -270,8 +269,8 @@
     <div class="bg-[#121B30] border border-slate-800 rounded-2xl overflow-hidden">
       <div class="grid grid-cols-12 bg-[#0E1629] border-b border-slate-800 px-3 py-2 text-[10.5px] font-bold text-slate-400">
         <div class="col-span-2">순서/#</div>
-        <div class="col-span-6">배송지 · 주소 (터치 복사)</div>
-        <div class="col-span-2">특이사항</div>
+        <div class="col-span-5">배송지 · 주소</div>
+        <div class="col-span-3">특이사항</div>
         <div class="col-span-2 text-right">하차</div>
       </div>
       <div id="summary-list-body" class="divide-y divide-slate-800/70"></div>
@@ -281,30 +280,28 @@
   <!-- ==================== [하단 엄지 영역: 다음 배송지 퀵 액션 + 2탭 독] ==================== -->
   <div class="fixed bottom-0 left-0 right-0 z-[9000] bg-[#0B1222]/95 backdrop-blur-xl border-t border-slate-800/90 px-3 pt-2 safe-bottom-area shadow-[0_-10px_30px_rgba(0,0,0,0.65)]">
     
-    <!-- 다음 배송지 원터치 퀵 바 (주행/정차 중 엄지 하나로 즉시 조작) -->
     <div id="next-stop-dock" class="mb-2 bg-[#14213D] border border-sky-400/40 rounded-2xl p-2 flex items-center justify-between gap-2">
       <div class="min-w-0 flex-1 cursor-pointer" onclick="focusNextStopOnMap()">
         <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-extrabold bg-sky-500 text-slate-950 px-1.5 py-0.5 rounded-md">다음</span>
-          <span id="dock-next-box" class="text-xs font-extrabold text-amber-300">#6</span>
+          <span class="text-[10px] font-extrabold bg-sky-500 text-slate-950 px-1.5 py-0.5 rounded-md whitespace-nowrap flex-shrink-0">다음</span>
+          <span id="dock-next-box" class="text-xs font-extrabold text-amber-300 whitespace-nowrap flex-shrink-0">#6</span>
           <span id="dock-next-name" class="text-xs font-extrabold text-white truncate">우*한</span>
         </div>
         <p id="dock-next-addr" class="text-[11px] text-slate-300 truncate mt-0.5">제주시 고사마루길 55-11</p>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button onclick="copyNextStopAddress()" class="touch-pill h-9 px-3 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+        <button onclick="copyNextStopAddress()" class="touch-pill h-9 px-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
           <i class="fa-solid fa-diamond-turn-right"></i><span>내비복사</span>
         </button>
         <a id="dock-next-tel" href="javascript:void(0)" class="touch-pill w-9 h-9 rounded-xl bg-[#1E2E52] border border-slate-700 text-emerald-400 flex items-center justify-center text-xs">
           <i class="fa-solid fa-phone"></i>
         </a>
-        <button onclick="completeNextStop()" class="touch-pill h-9 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+        <button onclick="completeNextStop()" class="touch-pill h-9 px-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
           <i class="fa-solid fa-check"></i><span>완료</span>
         </button>
       </div>
     </div>
 
-    <!-- 메인 2탭 전환 바 -->
     <nav class="flex gap-2">
       <button id="tab-btn-control" onclick="switchMainTab('control')" class="touch-pill flex-1 h-10 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-map-location-dot text-sm"></i>
@@ -313,9 +310,36 @@
       <button id="tab-btn-summary" onclick="switchMainTab('summary')" class="touch-pill flex-1 h-10 rounded-xl bg-[#17233D] text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-800">
         <i class="fa-solid fa-list-check text-sm"></i>
         <span>한눈에 요약표</span>
-        <span id="summary-remain-badge" class="bg-emerald-400 text-slate-950 text-[10.5px] font-black px-1.5 py-0.2 rounded-full">16</span>
+        <span id="summary-remain-badge" class="bg-emerald-400 text-slate-950 text-[10.5px] font-black px-1.5 py-0.5 rounded-full">16</span>
       </button>
     </nav>
+  </div>
+
+  <!-- ==================== [신규 모달: 초고속 순서편집 (터치 순서찍기 + 즉시이동)] ==================== -->
+  <div id="reorder-modal" class="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-2.5">
+    <div class="bg-[#17233D] border border-slate-700 w-full max-w-md rounded-2xl p-3.5 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2.5 mb-2">
+        <div>
+          <h3 class="font-extrabold text-sm text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-short-wide"></i> 초고속 코스 순서편집
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">가고 싶은 번호를 순서대로 터치하거나 [다음]으로 즉시 올리세요.</p>
+        </div>
+        <button onclick="closeReorderModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1.5">&times;</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-[#0E1629] border border-slate-800 rounded-xl px-3 py-2 mb-2 text-[11px]">
+        <span id="reorder-status-text" class="text-sky-300 font-bold">미완료 0곳 · 터치해서 1번부터 지정</span>
+        <button onclick="clearReorderPicks()" class="touch-pill text-slate-300 bg-slate-800 px-2 py-0.5 rounded-lg text-[10.5px] font-bold">선택초기화</button>
+      </div>
+
+      <div id="reorder-list" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5"></div>
+
+      <div class="flex gap-2 mt-3 pt-2 border-t border-slate-800">
+        <button onclick="closeReorderModal()" class="touch-pill flex-1 h-10 rounded-xl bg-[#0E1629] border border-slate-700 text-slate-300 text-xs font-bold">닫기</button>
+        <button onclick="applyReorderModal()" class="touch-pill flex-[2] h-10 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">순서 적용 및 경로갱신</button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== [모달 1: 당일 배차 JSON 등록] ==================== -->
@@ -339,7 +363,7 @@
         </div>
 
         <div>
-          <label class="text-slate-300 block mb-1 font-bold text-[11px]">📂 방법 1. .json 파일 선택</label>
+          <label class="text-slate-300 block mb-1 font-bold text-[11px]">방법 1. .json 파일 선택</label>
           <input type="file" id="json-file-input" accept=".json,application/json,text/plain" onchange="handleJsonFileUpload(event)" class="hidden">
           <button onclick="document.getElementById('json-file-input').click()" class="touch-pill w-full h-10 rounded-xl bg-[#0E1629] border border-dashed border-emerald-500/60 text-emerald-300 font-bold flex items-center justify-center gap-2">
             <i class="fa-solid fa-folder-open"></i> 파일 선택하기
@@ -348,7 +372,7 @@
 
         <div>
           <div class="flex justify-between items-center mb-1.5">
-            <label class="text-slate-300 font-bold text-[11px]">📋 방법 2. JSON 텍스트 붙여넣기</label>
+            <label class="text-slate-300 font-bold text-[11px]">방법 2. JSON 텍스트 붙여넣기</label>
             <div class="flex gap-1">
               <button type="button" onclick="pasteFromClipboardToJsonBox()" class="touch-pill bg-sky-950 border border-sky-700 text-sky-300 px-2 py-1 rounded-lg text-[10.5px] font-bold">
                 붙여넣기
@@ -537,7 +561,7 @@
     </div>
   </div>
 
-  <!-- 커스텀 확인/알림 다이얼로그 (웹뷰/미리보기 차단 방지) -->
+  <!-- 커스텀 확인/알림 다이얼로그 -->
   <div id="sys-dialog-modal" class="fixed inset-0 z-[100000] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-[#17233D] border border-slate-700 w-full max-w-xs rounded-2xl p-4 shadow-2xl">
       <h3 id="sys-dlg-title" class="font-extrabold text-sm text-amber-300 mb-2">확인</h3>
@@ -641,9 +665,16 @@
     let roadPolylineLayer = null;
     let cachedRouteGeoJSON = null;
     let lastOsrmSuccess = false;
-    let mapDisplayState = 0; // 0: 기본(245px), 1: 크게(410px), 2: 닫기(0px)
-    let selectedStopId = null; // 인덱스 대신 고유 ID로 추적해 정렬/삭제 시 오작동 방지
+    let mapDisplayState = 0;
+    let selectedStopId = null;
+    let lastMovedStopId = null;
+    let moveHighlightTimer = null;
+    let routeDebounceTimer = null;
     let activeMainTab = "control";
+
+    // 순서편집 모달 전용 임시 상태
+    let reorderDraftPending = [];
+    let reorderPickedIds = [];
 
     function esc(str) {
       if (str === null || str === undefined) return '';
@@ -714,7 +745,7 @@
         bSummary.className = "touch-pill flex-1 h-10 rounded-xl bg-[#17233D] text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-800";
         setTimeout(() => {
           if (leafletMap && mapDisplayState !== 2) leafletMap.invalidateSize(true);
-        }, 150);
+        }, 180);
       }
       window.scrollTo(0, 0);
     }
@@ -726,8 +757,8 @@
 
       if (btnAi) {
         btnAi.className = activeKey === 'ai'
-          ? "touch-pill px-3 h-7 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm ring-1 ring-indigo-300"
-          : "touch-pill px-3 h-7 rounded-full bg-indigo-500/85 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm";
+          ? "touch-pill px-2.5 h-7 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm ring-1 ring-indigo-300"
+          : "touch-pill px-2.5 h-7 rounded-full bg-indigo-500/85 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm";
       }
       if (btnCourse) {
         btnCourse.className = activeKey === 'course'
@@ -874,7 +905,7 @@
         hideMapBanner(false);
       }
       stops.splice(index, 1);
-      executeNavigationRouting(false);
+      scheduleNavigationRouting(false, 400);
       showToast(`#${target.boxNos.join(',')} 내역이 삭제되었습니다.`);
     }
 
@@ -905,14 +936,32 @@
       banner.classList.remove('hidden');
     }
 
-    function recalculateWithoutNetwork() {
-      computeTimelineAndPhysicalCorrections(lastOsrmSuccess);
-      renderMapDisplay(cachedRouteGeoJSON, false);
+    function recalculateWithoutNetwork(forceLocalDistance = false) {
+      computeTimelineAndPhysicalCorrections(forceLocalDistance ? false : lastOsrmSuccess);
+      renderMapDisplay(forceLocalDistance ? null : cachedRouteGeoJSON, false);
       refreshMapBannerIfVisible();
       renderCards();
       renderSummaryTable();
       updateNextStopDock();
       saveToLocalStorage();
+    }
+
+    // 순서 변경 시 0ms 즉시 UI 반영 후, 조작 멈추면 1회만 OSRM 호출
+    function scheduleNavigationRouting(shouldFitBounds = false, delay = 900) {
+      recalculateWithoutNetwork(true);
+      clearTimeout(routeDebounceTimer);
+      routeDebounceTimer = setTimeout(() => {
+        executeNavigationRouting(shouldFitBounds);
+      }, delay);
+    }
+
+    function flashMovedCard(stopId) {
+      lastMovedStopId = stopId;
+      clearTimeout(moveHighlightTimer);
+      moveHighlightTimer = setTimeout(() => {
+        lastMovedStopId = null;
+        renderCards();
+      }, 1100);
     }
 
     async function executeNavigationRouting(shouldFitBounds = false) {
@@ -1002,14 +1051,16 @@
 
       const nodes = [startNode, ...route];
       const n = nodes.length;
+      const hasFixedEnd = nodes[n - 1].riskTag && nodes[n - 1].riskTag.includes("최종마감지");
+      const maxJ = hasFixedEnd ? n - 2 : n - 1;
       let improved = true, iter = 0;
 
       while (improved && iter < 250) {
         improved = false; iter++;
-        for (let i = 1; i < n - 2; i++) {
-          for (let j = i + 1; j < n - 1; j++) {
-            const before = getPhysicalCostBetween(nodes[i - 1], nodes[i]) + getPhysicalCostBetween(nodes[j], nodes[j + 1]);
-            const after = getPhysicalCostBetween(nodes[i - 1], nodes[j]) + getPhysicalCostBetween(nodes[i], nodes[j + 1]);
+        for (let i = 1; i < maxJ; i++) {
+          for (let j = i + 1; j <= maxJ; j++) {
+            const before = getPhysicalCostBetween(nodes[i - 1], nodes[i]) + (j + 1 < n ? getPhysicalCostBetween(nodes[j], nodes[j + 1]) : 0);
+            const after = getPhysicalCostBetween(nodes[i - 1], nodes[j]) + (j + 1 < n ? getPhysicalCostBetween(nodes[i], nodes[j + 1]) : 0);
             if (after + 0.0001 < before) {
               const reversed = nodes.slice(i, j + 1).reverse();
               nodes.splice(i, j - i + 1, ...reversed);
@@ -1022,8 +1073,8 @@
       stops = [...doneStops, ...nodes.slice(1)];
       updateSortBtnStyles('ai');
       const elapsedMs = (performance.now() - t0).toFixed(1);
-      executeNavigationRouting(true);
-      showToast(`⚡ ${elapsedMs}ms 만에 최단 거리 코스로 정렬 완료!`);
+      scheduleNavigationRouting(true, 100);
+      showToast(`${elapsedMs}ms 만에 최단 거리 코스로 정렬 완료`);
     }
 
     function computeTimelineAndPhysicalCorrections(isOsrmLive) {
@@ -1090,7 +1141,7 @@
         document.getElementById('stat-finish-eta').innerText = "--:--";
       } else {
         const nextStop = stops.find(s => !s.completed);
-        document.getElementById('stat-next-eta').innerText = nextStop ? nextStop.etaArrival : "완판🎉";
+        document.getElementById('stat-next-eta').innerText = nextStop ? nextStop.etaArrival : "완판";
         const finalStop = stops[stops.length - 1];
         document.getElementById('stat-finish-eta').innerText = finalStop ? finalStop.etaFinish : "--:--";
       }
@@ -1106,10 +1157,13 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
+    // 00시·00분 버그 완전 수정 (0을 falsy로 처리하던 오류 제거)
     function parseHHMM(str) {
-      const [h, m] = (str || "08:30").split(':').map(Number);
+      const parts = (str || "08:30").split(':').map(Number);
+      const h = Number.isNaN(parts[0]) ? 8 : parts[0];
+      const m = Number.isNaN(parts[1]) ? 30 : parts[1];
       const d = new Date();
-      d.setHours(h || 8, m || 30, 0, 0);
+      d.setHours(h, m, 0, 0);
       return d;
     }
 
@@ -1124,6 +1178,108 @@
         .replace(/(\d+동\s*\d+호|\d+호|\d+층)/g, '')
         .replace(/\s{2,}/g, ' ')
         .trim();
+    }
+
+    // ==================== [초고속 순서편집 모달 로직] ====================
+    function openReorderModal() {
+      const pending = stops.filter(s => !s.completed);
+      if (pending.length <= 1) return showToast("순서를 변경할 미완료 배송지가 2곳 이상이어야 합니다.");
+      reorderDraftPending = [...pending];
+      reorderPickedIds = [];
+      renderReorderModalList();
+      document.getElementById('reorder-modal').classList.remove('hidden');
+    }
+
+    function closeReorderModal() {
+      document.getElementById('reorder-modal').classList.add('hidden');
+    }
+
+    function clearReorderPicks() {
+      reorderPickedIds = [];
+      renderReorderModalList();
+    }
+
+    function toggleReorderPick(id) {
+      const idx = reorderPickedIds.indexOf(id);
+      if (idx >= 0) reorderPickedIds.splice(idx, 1);
+      else reorderPickedIds.push(id);
+      renderReorderModalList();
+    }
+
+    function moveReorderItem(idx, delta, event) {
+      if (event) event.stopPropagation();
+      const target = idx + delta;
+      if (target < 0 || target >= reorderDraftPending.length) return;
+      const tmp = reorderDraftPending[idx];
+      reorderDraftPending[idx] = reorderDraftPending[target];
+      reorderDraftPending[target] = tmp;
+      renderReorderModalList();
+    }
+
+    function promoteReorderItem(idx, event) {
+      if (event) event.stopPropagation();
+      if (idx <= 0) return;
+      const item = reorderDraftPending.splice(idx, 1)[0];
+      reorderDraftPending.unshift(item);
+      renderReorderModalList();
+    }
+
+    function renderReorderModalList() {
+      const listEl = document.getElementById('reorder-list');
+      const statusEl = document.getElementById('reorder-status-text');
+      const doneCount = stops.filter(s => s.completed).length;
+
+      statusEl.innerText = reorderPickedIds.length > 0
+        ? `${reorderPickedIds.length}곳 순서 지정됨 (나머지 ${reorderDraftPending.length - reorderPickedIds.length}곳은 뒤로 자동배치)`
+        : `미완료 ${reorderDraftPending.length}곳${doneCount > 0 ? ` (완료 ${doneCount}곳 상단고정)` : ''}`;
+
+      listEl.innerHTML = "";
+      reorderDraftPending.forEach((s, idx) => {
+        const pickIdx = reorderPickedIds.indexOf(s.id);
+        const isPicked = pickIdx >= 0;
+        const row = document.createElement('div');
+        row.onclick = () => toggleReorderPick(s.id);
+        row.className = `cursor-pointer flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition-colors ${
+          isPicked ? 'bg-amber-400/15 border-amber-400' : 'bg-[#0E1629] border-slate-800'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black flex-shrink-0 ${
+              isPicked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+            }">${isPicked ? (pickIdx + 1) : (idx + 1)}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-sky-500 text-slate-950 text-[11px] font-black whitespace-nowrap flex-shrink-0">#${esc(s.boxNos.join(','))}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold text-white truncate">${esc(s.name)} <span class="text-slate-400 font-medium text-[10.5px]">${esc(s.building || '')}</span></div>
+              <div class="text-[10px] text-slate-400 truncate">${esc(s.address.replace('제주시 ', ''))}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button onclick="promoteReorderItem(${idx}, event)" class="touch-pill px-2 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-extrabold">다음</button>
+            <button onclick="moveReorderItem(${idx}, -1, event)" class="touch-pill w-7 h-7 rounded-lg bg-[#17233D] border border-slate-700 text-slate-300 text-[10px] flex items-center justify-center">▲</button>
+            <button onclick="moveReorderItem(${idx}, 1, event)" class="touch-pill w-7 h-7 rounded-lg bg-[#17233D] border border-slate-700 text-slate-300 text-[10px] flex items-center justify-center">▼</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function applyReorderModal() {
+      const doneStops = stops.filter(s => s.completed);
+      let finalPending = [...reorderDraftPending];
+
+      if (reorderPickedIds.length > 0) {
+        const pickedStops = reorderPickedIds
+          .map(id => reorderDraftPending.find(s => s.id === id))
+          .filter(Boolean);
+        const restStops = reorderDraftPending.filter(s => !reorderPickedIds.includes(s.id));
+        finalPending = [...pickedStops, ...restStops];
+      }
+
+      stops = [...doneStops, ...finalPending];
+      closeReorderModal();
+      scheduleNavigationRouting(true, 100);
+      showToast("코스 순서가 즉시 적용되었습니다.");
     }
 
     function renderSummaryTable() {
@@ -1154,9 +1310,9 @@
         const boxBadge = stop.boxNos.join(",");
 
         const specialBadges = [];
-        if (stop.payAmount > 0) specialBadges.push(`<span class="inline-block bg-amber-400/15 text-amber-300 border border-amber-400/35 px-1.5 py-0.2 rounded text-[9.5px] font-bold">착불 ${(stop.payAmount/1000)}천</span>`);
-        if (stop.quantity >= 2) specialBadges.push(`<span class="inline-block bg-sky-400/15 text-sky-300 border border-sky-400/35 px-1.5 py-0.2 rounded text-[9.5px] font-bold">${stop.quantity}박스</span>`);
-        if (stop.riskTag) specialBadges.push(`<span class="inline-block bg-rose-500/15 text-rose-300 border border-rose-500/35 px-1.5 py-0.2 rounded text-[9.5px] font-bold">${esc(stop.riskTag)}</span>`);
+        if (stop.payAmount > 0) specialBadges.push(`<span class="inline-block bg-amber-400/15 text-amber-300 border border-amber-400/35 px-1.5 py-0.5 rounded text-[9.5px] font-bold">착불 ${(stop.payAmount/1000)}천</span>`);
+        if (stop.quantity >= 2) specialBadges.push(`<span class="inline-block bg-sky-400/15 text-sky-300 border border-sky-400/35 px-1.5 py-0.5 rounded text-[9.5px] font-bold">${stop.quantity}박스</span>`);
+        if (stop.riskTag) specialBadges.push(`<span class="inline-block bg-rose-500/15 text-rose-300 border border-rose-500/35 px-1.5 py-0.5 rounded text-[9.5px] font-bold">${esc(stop.riskTag)}</span>`);
 
         const row = document.createElement('div');
         row.className = `grid grid-cols-12 items-center px-3 py-2.5 gap-1.5 ${
@@ -1166,22 +1322,22 @@
         row.innerHTML = `
           <div class="col-span-2 flex flex-col items-start cursor-pointer" onclick="jumpToMapPinFromSummary(${index})">
             <span class="text-[10px] font-bold text-slate-400">${index + 1}번</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-black border mt-0.5 ${
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-black border mt-0.5 whitespace-nowrap ${
               isDone ? 'bg-emerald-950 border-emerald-800 text-emerald-400' : 'bg-sky-500 text-slate-950 border-sky-400'
             }">#${esc(boxBadge)}</span>
           </div>
 
-          <div class="col-span-6 pr-1 cursor-pointer min-w-0" onclick="copyStopAddress(${index})">
-            <div class="font-extrabold text-[13px] ${isDone ? 'line-through text-slate-500' : 'text-white'} truncate">
-              ${esc(stop.name)} <span class="text-sky-300 font-bold text-[11.5px]">${esc(stop.building || '')}</span>
+          <div class="col-span-5 pr-1 cursor-pointer min-w-0" onclick="copyStopAddress(${index})">
+            <div class="font-extrabold text-[12.5px] ${isDone ? 'line-through text-slate-500' : 'text-white'} truncate">
+              ${esc(stop.name)} <span class="text-sky-300 font-bold text-[11px]">${esc(stop.building || '')}</span>
             </div>
-            <div class="text-[11px] text-slate-300 truncate flex items-center gap-1 mt-0.5">
-              <i class="fa-regular fa-copy text-[10px] text-sky-400"></i>
+            <div class="text-[10.5px] text-slate-300 truncate flex items-center gap-1 mt-0.5">
+              <i class="fa-regular fa-copy text-[9.5px] text-sky-400"></i>
               <span>${esc(stop.address.replace('제주시 ', ''))}</span>
             </div>
           </div>
 
-          <div class="col-span-2 min-w-0">
+          <div class="col-span-3 min-w-0">
             <div class="flex flex-wrap gap-0.5">
               ${specialBadges.join('') || `<span class="text-[10px] text-slate-500 truncate">${esc(stop.goods)}</span>`}
             </div>
@@ -1202,7 +1358,7 @@
       });
 
       if (visibleCount === 0) {
-        body.innerHTML = `<div class="p-8 text-center text-slate-400 font-bold">🎉 모든 배송이 완료되었습니다!</div>`;
+        body.innerHTML = `<div class="p-8 text-center text-slate-400 font-bold">모든 배송이 완료되었습니다.</div>`;
       }
     }
 
@@ -1236,6 +1392,7 @@
         const isDone = stop.completed;
         const isNext = (!isDone && index === nextUncompletedIdx);
         const isSelected = (stop.id === selectedStopId);
+        const isMoved = (stop.id === lastMovedStopId);
         const boxBadge = stop.boxNos.join(",");
         const hasValidPhone = stop.phone && stop.phone.replace(/[^0-9]/g, '').length >= 9 && !stop.phone.includes("****");
 
@@ -1243,18 +1400,17 @@
         card.id = `stop-card-${index}`;
         card.className = `card-item p-3.5 rounded-2xl ${
           isDone ? 'opacity-55 bg-[#0E1629]' : ''
-        } ${isNext ? 'is-next' : ''} ${isSelected ? 'is-selected' : ''}`;
+        } ${isNext ? 'is-next' : ''} ${isSelected ? 'is-selected' : ''} ${isMoved ? 'is-moved' : ''}`;
 
         card.innerHTML = `
-          <!-- 1단: 순번·박스번호 + 도착예정 + 순서조절 -->
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-lg text-xs font-black ${
+              <span class="px-2 py-0.5 rounded-lg text-xs font-black whitespace-nowrap ${
                 isDone ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : (isNext ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950')
               }">#${esc(boxBadge)}</span>
-              <span class="text-xs font-bold text-slate-400">${index + 1}번째</span>
-              ${isNext ? `<span class="text-[10.5px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2 py-0.5 rounded-full">다음 하차지</span>` : ''}
-              <span class="text-xs font-extrabold ${isDone ? 'text-slate-500' : 'text-emerald-400'}">· ${stop.etaArrival} 도착</span>
+              <span class="text-xs font-bold text-slate-400 whitespace-nowrap">${index + 1}번째</span>
+              ${isNext ? `<span class="text-[10.5px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2 py-0.5 rounded-full whitespace-nowrap">다음 하차지</span>` : ''}
+              <span class="text-xs font-extrabold whitespace-nowrap ${isDone ? 'text-slate-500' : 'text-emerald-400'}">· ${stop.etaArrival} 도착</span>
             </div>
 
             <div class="flex items-center gap-1 flex-shrink-0">
@@ -1265,14 +1421,13 @@
                 <i class="fa-solid fa-trash-can"></i>
               </button>
               ${!isDone ? `
-                <button onclick="promoteToFirst(${index})" class="touch-pill px-2 h-7 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[10.5px] font-extrabold">1번</button>
+                <button onclick="promoteToFirst(${index})" class="touch-pill px-2 h-7 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[10.5px] font-extrabold" title="완료 바로 다음으로 이동">다음</button>
                 <button onclick="moveStop(${index}, -1)" class="touch-pill w-7 h-7 rounded-lg bg-[#17233D] text-slate-300 border border-slate-800 flex items-center justify-center text-[10px]">▲</button>
                 <button onclick="moveStop(${index}, 1)" class="touch-pill w-7 h-7 rounded-lg bg-[#17233D] text-slate-300 border border-slate-800 flex items-center justify-center text-[10px]">▼</button>
               ` : ''}
             </div>
           </div>
 
-          <!-- 2단: 핵심 배송지 정보 박스 (상호명 + 동호수 + 도로명주소 강조) -->
           <div onclick="focusStopOnMap(${index})" class="cursor-pointer bg-[#0E1629] border border-slate-800/90 rounded-xl p-3 mb-2.5">
             <div class="flex items-baseline justify-between gap-2">
               <h3 class="font-extrabold text-[16px] text-white leading-snug">
@@ -1288,7 +1443,7 @@
             </div>
 
             <div class="flex items-center flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80 text-[11.5px]">
-              <span class="text-slate-300 font-semibold">📦 ${esc(stop.goods)} · <b class="text-white">${stop.quantity}박스</b></span>
+              <span class="text-slate-300 font-semibold">${esc(stop.goods)} · <b class="text-white">${stop.quantity}박스</b></span>
               ${stop.payAmount > 0 ? `<span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full font-extrabold">착불 ${Number(stop.payAmount).toLocaleString()}원</span>` : ''}
               ${stop.riskTag ? `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold">${esc(stop.riskTag)}</span>` : ''}
             </div>
@@ -1296,7 +1451,6 @@
             ${stop.notes ? `<div class="mt-2 text-[11.5px] text-amber-200/90 bg-amber-400/10 border border-amber-400/20 rounded-lg px-2.5 py-1.5 font-medium">※ ${esc(stop.notes)}</div>` : ''}
           </div>
 
-          <!-- 3단: 엄지 터치 최적화 액션 버튼 4개 (높이 40px) -->
           <div class="grid grid-cols-4 gap-1.5">
             <button onclick="copyStopTitle(${index})" class="touch-pill h-10 bg-[#17233D] text-slate-200 rounded-xl text-xs font-bold border border-slate-800 flex items-center justify-center gap-1">
               <i class="fa-regular fa-copy text-slate-400"></i><span>타이틀</span>
@@ -1328,21 +1482,43 @@
     function copyStopTitle(idx) {
       const s = stops[idx]; if (!s) return;
       const txt = `${s.boxNos.join(", ")}번 ${s.name} ${s.building || ''}`.trim();
-      copyToClipboard(txt, "📋 타이틀 복사 완료!");
+      copyToClipboard(txt, "타이틀 복사 완료");
     }
 
     function copyStopAddress(idx) {
       const s = stops[idx]; if (!s) return;
       const addr = getCleanRoadAddress(s.address);
-      copyToClipboard(addr, `🧭 '${addr}' 내비 주소 복사 완료!`);
+      copyToClipboard(addr, `'${addr}' 내비 주소 복사 완료`);
     }
 
+    // 지도 초기화 (OSM 기본 + CARTO 자동 폴백으로 빈 지도 방지)
     function initMap() {
       leafletMap = L.map('map', { zoomControl: false }).setView([BASE_DEPOT.lat, BASE_DEPOT.lng], 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      let tileErrorCount = 0;
+      let usingFallback = false;
+
+      const primaryLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      });
+      const fallbackLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap &copy; CARTO'
-      }).addTo(leafletMap);
+      });
+
+      primaryLayer.on('tileerror', () => {
+        tileErrorCount++;
+        if (tileErrorCount >= 4 && !usingFallback) {
+          usingFallback = true;
+          leafletMap.removeLayer(primaryLayer);
+          fallbackLayer.addTo(leafletMap);
+        }
+      });
+
+      primaryLayer.addTo(leafletMap);
+      setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize(true);
+      }, 350);
     }
 
     function showMapBanner(idx) {
@@ -1518,7 +1694,7 @@
           <div style="font-size: 12px; line-height: 1.45; min-width: 170px;">
             <div style="font-weight: 800; color: #38BDF8; font-size: 13px;">#${esc(badgeText)} ${esc(stop.name)}</div>
             ${stop.building ? `<div style="color: #FFD43B; font-weight: 700; font-size: 11.5px;">${esc(stop.building)}</div>` : ''}
-            <div style="color: #E2E8F0; margin-top: 3px;">📍 ${esc(stop.address)}</div>
+            <div style="color: #E2E8F0; margin-top: 3px;">${esc(stop.address)}</div>
             <div style="margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148,178,226,0.2); color: #CBD5E1; font-size: 11px;">
               도착 예정: <b style="color: #34D399;">${stop.etaArrival}</b> (${stop.stepKm}km · ${stop.finalDriveMinutes}분)
             </div>
@@ -1554,33 +1730,40 @@
         const d = new Date();
         stop.completed = true;
         stop.completedAt = formatHHMM(d);
-        showToast(`✅ #${stop.boxNos.join(',')} ${stop.name} 하차완료! (${stop.completedAt})`);
+        showToast(`#${stop.boxNos.join(',')} ${stop.name} 하차완료 (${stop.completedAt})`);
       }
       recalculateWithoutNetwork();
     }
 
+    // 0ms 즉시 이동 + 시각적 강조 + 백그라운드 경로 갱신
     function moveStop(index, delta) {
       if (stops[index].completed) return;
       let target = index + delta;
       while (target >= 0 && target < stops.length && stops[target].completed) target += delta;
       if (target < 0 || target >= stops.length) return;
 
-      const tmp = stops[index];
+      const movedStop = stops[index];
       stops[index] = stops[target];
-      stops[target] = tmp;
+      stops[target] = movedStop;
 
-      executeNavigationRouting(false);
+      flashMovedCard(movedStop.id);
+      scheduleNavigationRouting(false, 900);
+      showToast(`#${movedStop.boxNos.join(',')} -> ${target + 1}번째로 이동`);
     }
 
+    // 완료된 하차지 바로 다음(최우선 미완료 자리)으로 즉시 이동
     function promoteToFirst(index) {
-      if (index === 0 || stops[index].completed) return;
-      const target = stops.splice(index, 1)[0];
+      if (stops[index].completed) return;
       const firstUncompleted = stops.findIndex(s => !s.completed);
+      if (index === firstUncompleted) return showToast("이미 다음 하차지입니다.");
+
+      const target = stops.splice(index, 1)[0];
       if (firstUncompleted === -1) stops.unshift(target);
       else stops.splice(firstUncompleted, 0, target);
 
-      executeNavigationRouting(false);
-      showToast(`⚡ #${target.boxNos.join(',')} ${target.name} 1순위 배차 완료`);
+      flashMovedCard(target.id);
+      scheduleNavigationRouting(false, 900);
+      showToast(`#${target.boxNos.join(',')} ${target.name} -> 바로 다음 하차지로 이동`);
     }
 
     function restoreOriginalOrder() {
@@ -1593,7 +1776,7 @@
       });
 
       updateSortBtnStyles('course');
-      executeNavigationRouting(true);
+      scheduleNavigationRouting(true, 100);
       showToast("원래 순서로 정렬되었습니다.");
     }
 
@@ -1604,14 +1787,14 @@
       stops.sort((a, b) => (a.boxNos[0] || 0) - (b.boxNos[0] || 0));
 
       updateSortBtnStyles('box');
-      executeNavigationRouting(false);
+      scheduleNavigationRouting(false, 100);
       showToast("박스 번호순(#)으로 정렬되었습니다.");
     }
 
     function copyAllTitles() {
       if (stops.length === 0) return showToast("복사할 배송 명단이 없습니다.");
       const allText = stops.map((s, idx) => `${idx + 1}. [BOX #${s.boxNos.join(',')}] ${s.name} ${s.building || ''} (${s.address})`).join('\n');
-      copyToClipboard(allText, "📋 전체 배송 명단 복사 완료");
+      copyToClipboard(allText, "전체 배송 명단 복사 완료");
     }
 
     async function copyToClipboard(text, msg) {
@@ -1629,14 +1812,14 @@
 
     function showToast(msg) {
       const t = document.createElement("div");
-      t.className = "toast-anim fixed bottom-32 left-1/2 z-[99999] bg-[#FFD43B] text-[#0B1222] text-xs font-extrabold px-4 py-2 rounded-full shadow-2xl whitespace-nowrap pointer-events-none";
+      t.className = "toast-anim fixed bottom-40 left-1/2 z-[99999] bg-[#FFD43B] text-[#0B1222] text-xs font-extrabold px-4 py-2 rounded-full shadow-2xl whitespace-nowrap pointer-events-none";
       t.innerText = msg;
       document.body.appendChild(t);
       setTimeout(() => {
         t.style.opacity = "0";
         t.style.transition = "opacity 0.2s";
         setTimeout(() => t.remove(), 220);
-      }, 1700);
+      }, 1600);
     }
 
     function openJsonImportModal() { document.getElementById('json-import-modal').classList.remove('hidden'); }
@@ -1653,20 +1836,20 @@
       updateSortBtnStyles('course');
       closeJsonImportModal();
       executeNavigationRouting(true);
-      showToast("🧪 테스트용 10곳 배차가 세팅되었습니다!");
+      showToast("테스트용 10곳 배차가 세팅되었습니다.");
     }
 
     async function pasteFromClipboardToJsonBox() {
       try {
         const txt = await navigator.clipboard.readText();
-        if (txt) { document.getElementById('json-paste-area').value = txt; showToast("📋 클립보드 붙여넣기 완료!"); }
+        if (txt) { document.getElementById('json-paste-area').value = txt; showToast("클립보드 붙여넣기 완료"); }
         else showToast("클립보드가 비어 있습니다.");
       } catch (e) { showToast("입력창을 길게 눌러 '붙여넣기' 해주세요."); }
     }
 
     function copyGeminiPromptTemplate() {
-      const promptTxt = `송장 사진들을 읽어서 아래 JSON 배열 규격으로만 정확히 추출해줘 (설명 없이 JSON 코드만 출력, 제주도 주소 기준 위도 lat / 경도 lng 추정치 포함):\n[\n  {\n    "boxNos": [1],\n    "name": "수령인또는상호",\n    "address": "제주시 도로명주소",\n    "building": "동호수또는층",\n    "goods": "품목명",\n    "quantity": 1,\n    "phone": "010-0000-0000",\n    "riskTag": "착불또는특이태그",\n    "notes": "배송메모",\n    "payAmount": 0,\n    "lat": 33.4851,\n    "lng": 126.4818\n  }\n]`;
-      copyToClipboard(promptTxt, "🤖 송장 추출용 프롬프트 복사 완료!");
+      const promptTxt = `송장 사진들을 읽어서 아래 JSON 배열 규격으로만 정확히 추출해줘 (설명 없이 1줄 압축 JSON 코드만 출력, 제주도 주소 기준 위도 lat / 경도 lng 추정치 포함):\n[{"boxNos":[1],"name":"수령인또는상호","address":"제주시 도로명주소","building":"동호수또는층","goods":"품목명","quantity":1,"phone":"010-0000-0000","riskTag":"착불또는특이태그","notes":"배송메모","payAmount":0,"lat":33.4851,"lng":126.4818}]`;
+      copyToClipboard(promptTxt, "송장 추출용 프롬프트 복사 완료");
     }
 
     function exportCurrentStopsJson() {
@@ -1677,8 +1860,11 @@
       const d = new Date();
       a.href = url;
       a.download = `아이스박스_배차_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+      document.body.appendChild(a);
       a.click();
-      showToast("💾 배차 JSON 백업 완료");
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("배차 JSON 백업 완료");
     }
 
     async function resetToDefault18Stops() {
@@ -1691,7 +1877,7 @@
       updateSortBtnStyles('course');
       closeJsonImportModal();
       executeNavigationRouting(true);
-      showToast("🔄 기본 18박스 데이터로 복원되었습니다.");
+      showToast("기본 18박스 데이터로 복원되었습니다.");
     }
 
     async function handleJsonFileUpload(event) {
@@ -1797,7 +1983,7 @@
       closeJsonImportModal();
 
       await executeNavigationRouting(true);
-      showToast(`🎉 총 ${stops.length}개 배송지 세팅 완료!`);
+      showToast(`총 ${stops.length}개 배송지 세팅 완료`);
     }
 
     function setInputVal(id, val) {
@@ -1884,9 +2070,9 @@
           target.lat = coords.lat; target.lng = coords.lng;
         }
         closeStopEditModal();
-        if (addrChanged) executeNavigationRouting(false);
+        if (addrChanged) scheduleNavigationRouting(false, 200);
         else recalculateWithoutNetwork();
-        showToast(`✅ #${boxNos.join(',')} 수정 완료!`);
+        showToast(`#${boxNos.join(',')} 수정 완료`);
       } else {
         const coords = await resolveStopCoordinates(address, stops.length);
         const newStop = {
@@ -1898,8 +2084,8 @@
         stops.push(newStop);
         currentOriginalOrderIds.push(newStop.id);
         closeStopEditModal();
-        executeNavigationRouting(true);
-        showToast(`✅ #${boxNos.join(',')} 신규 배송지 추가됨!`);
+        scheduleNavigationRouting(true, 200);
+        showToast(`#${boxNos.join(',')} 신규 배송지 추가됨`);
       }
     }
 
@@ -1915,7 +2101,7 @@
       }
       stops.splice(idx, 1);
       closeStopEditModal();
-      executeNavigationRouting(false);
+      scheduleNavigationRouting(false, 300);
       showToast("배송지가 삭제되었습니다.");
     }
 
@@ -1957,7 +2143,7 @@
         departureTime = val;
         closeTimeAdjustModal();
         recalculateWithoutNetwork();
-        showToast(`⏰ 출차 시각이 ${val}으로 변경되었습니다.`);
+        showToast(`출차 시각이 ${val}으로 변경되었습니다.`);
       }
     }
 
@@ -1973,7 +2159,7 @@
         defaultUnloadMinutes = val;
         closeUnloadAdjustModal();
         recalculateWithoutNetwork();
-        showToast(`⏱️ 기본 하차 시간이 ${val}분으로 변경되었습니다.`);
+        showToast(`기본 하차 시간이 ${val}분으로 변경되었습니다.`);
       }
     }
   </script>
