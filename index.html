@@ -7,8 +7,10 @@
   
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- 카카오맵 SDK (지도 + 주소-좌표 변환 services) -->
+  <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=19ede2095ba8d77a938462d2d12787ce&libraries=services"></script>
+  <!-- 카카오 JS SDK (카카오내비 원터치 길안내) -->
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -75,25 +77,6 @@
       width: 100%;
     }
 
-    .leaflet-popup-content-wrapper {
-      background: #121B30 !important;
-      color: #F8FAFC !important;
-      border: 1px solid rgba(56, 189, 248, 0.45) !important;
-      border-radius: 16px !important;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
-    }
-    .leaflet-popup-tip {
-      background: #121B30 !important;
-    }
-    .leaflet-popup-content {
-      margin: 10px 12px !important;
-      font-family: 'Pretendard', sans-serif !important;
-    }
-    .leaflet-container a.leaflet-popup-close-button {
-      color: #94A3B8 !important;
-      padding: 6px 6px 0 0 !important;
-    }
-
     @keyframes toastSlide {
       0% { opacity: 0; transform: translate(-50%, 14px); }
       100% { opacity: 1; transform: translate(-50%, 0); }
@@ -112,7 +95,7 @@
 </head>
 <body class="min-h-screen flex flex-col pb-44">
 
-  <!-- ==================== 상단 슬림 헤더 (줄바꿈 방지) ==================== -->
+  <!-- ==================== 상단 슬림 헤더 ==================== -->
   <header class="bg-[#0B1222]/90 backdrop-blur-xl border-b border-slate-800/80 px-2.5 py-2 sticky top-0 z-40 flex justify-between items-center gap-1">
     <div class="flex items-center gap-1.5 min-w-0 flex-shrink-0">
       <button onclick="focusDepotOnMap()" class="touch-pill w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 text-sm flex-shrink-0" title="거점 위치 보기">
@@ -202,7 +185,7 @@
     <div id="map-header-bar" class="px-3 pt-1 pb-1.5 flex items-center justify-between gap-2 scroll-mt-14">
       <div class="flex items-center gap-1.5">
         <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-          <i class="fa-solid fa-map-pin text-sky-400"></i> 배송 경로 지도
+          <i class="fa-solid fa-map-pin text-amber-400"></i> 카카오맵 경로
         </span>
         <span id="routing-status" class="hidden text-[10px] text-sky-300 bg-sky-950/90 border border-sky-700/60 px-2 py-0.5 rounded-full font-semibold">
           <i class="fa-solid fa-spinner fa-spin mr-1"></i>경로 계산중
@@ -226,11 +209,11 @@
       <div id="map-wrapper" class="h-[245px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-xl relative bg-[#121B30]">
         <div id="map"></div>
 
-        <button onclick="fitAllMarkers()" class="touch-pill absolute top-2.5 left-2.5 z-[500] bg-[#0B1222]/90 backdrop-blur-md text-sky-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-700/80 shadow-lg flex items-center gap-1.5">
+        <button onclick="fitAllMarkers()" class="touch-pill absolute top-2.5 left-2.5 z-[20] bg-[#0B1222]/90 backdrop-blur-md text-sky-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-700/80 shadow-lg flex items-center gap-1.5">
           <i class="fa-solid fa-route"></i><span>전체코스</span>
         </button>
 
-        <div id="map-selected-banner" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-[#0B1222]/95 backdrop-blur-xl border border-sky-400/50 rounded-xl p-2.5 shadow-2xl flex items-center justify-between gap-2">
+        <div id="map-selected-banner" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-[20] bg-[#0B1222]/95 backdrop-blur-xl border border-sky-400/50 rounded-xl p-2.5 shadow-2xl flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1 cursor-pointer" onclick="scrollToSelectedCard()">
             <div class="flex items-center gap-1.5">
               <span id="msb-box" class="bg-sky-500 text-slate-950 text-[10.5px] font-black px-1.5 py-0.5 rounded-md whitespace-nowrap">#1</span>
@@ -239,9 +222,12 @@
             </div>
             <p id="msb-addr" class="text-[11px] text-slate-300 truncate mt-0.5">제주시 도로명 주소</p>
           </div>
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button id="msb-copy-btn" class="touch-pill bg-sky-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">
-              주소복사
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button id="msb-navi-btn" class="touch-pill bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">
+              내비
+            </button>
+            <button id="msb-copy-btn" class="touch-pill bg-sky-500 text-slate-950 text-[11px] font-extrabold px-2 py-1.5 rounded-lg">
+              복사
             </button>
             <button onclick="hideMapBanner()" class="touch-pill w-7 h-7 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center text-xs">
               <i class="fa-solid fa-xmark"></i>
@@ -290,8 +276,8 @@
         <p id="dock-next-addr" class="text-[11px] text-slate-300 truncate mt-0.5">제주시 고사마루길 55-11</p>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button onclick="copyNextStopAddress()" class="touch-pill h-9 px-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
-          <i class="fa-solid fa-diamond-turn-right"></i><span>내비복사</span>
+        <button onclick="launchNextStopNavi()" class="touch-pill h-9 px-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+          <i class="fa-solid fa-location-arrow"></i><span>카카오내비</span>
         </button>
         <a id="dock-next-tel" href="javascript:void(0)" class="touch-pill w-9 h-9 rounded-xl bg-[#1E2E52] border border-slate-700 text-emerald-400 flex items-center justify-center text-xs">
           <i class="fa-solid fa-phone"></i>
@@ -315,7 +301,7 @@
     </nav>
   </div>
 
-  <!-- ==================== [신규 모달: 초고속 순서편집 (터치 순서찍기 + 즉시이동)] ==================== -->
+  <!-- ==================== [신규 모달: 초고속 순서편집] ==================== -->
   <div id="reorder-modal" class="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-2.5">
     <div class="bg-[#17233D] border border-slate-700 w-full max-w-md rounded-2xl p-3.5 shadow-2xl flex flex-col max-h-[90vh]">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5 mb-2">
@@ -386,7 +372,7 @@
         </div>
 
         <div id="json-geocoding-status" class="hidden p-2 rounded-xl bg-sky-950/80 border border-sky-700 text-sky-300 text-center font-bold text-[11px]">
-          <i class="fa-solid fa-spinner fa-spin mr-1"></i> 주소 좌표를 찾는 중입니다...
+          <i class="fa-solid fa-spinner fa-spin mr-1"></i> 카카오맵으로 정밀 좌표를 변환 중입니다...
         </div>
 
         <div class="flex gap-1.5 pt-1">
@@ -574,6 +560,7 @@
   </div>
 
   <script>
+    const KAKAO_JS_KEY = "19ede2095ba8d77a938462d2d12787ce";
     const SESSION_KEY = "nohyeong18_final";
     
     const BASE_DEPOT = {
@@ -659,10 +646,14 @@
     let currentOriginalOrderIds = [];
     let departureTime = "08:30";
     let defaultUnloadMinutes = 6;
-    let leafletMap = null;
-    let markers = [];
-    let depotMarker = null;
-    let roadPolylineLayer = null;
+
+    // 카카오맵 전역 객체
+    let kakaoMap = null;
+    let kakaoGeocoder = null;
+    let mapOverlays = [];
+    let roadPolyline = null;
+    let lastBounds = null;
+
     let cachedRouteGeoJSON = null;
     let lastOsrmSuccess = false;
     let mapDisplayState = 0;
@@ -672,7 +663,6 @@
     let routeDebounceTimer = null;
     let activeMainTab = "control";
 
-    // 순서편집 모달 전용 임시 상태
     let reorderDraftPending = [];
     let reorderPickedIds = [];
 
@@ -710,10 +700,48 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      initKakaoSdk();
       initMap();
       startLiveClock();
       loadStoredSession();
     });
+
+    function initKakaoSdk() {
+      try {
+        if (window.Kakao && !window.Kakao.isInitialized()) {
+          window.Kakao.init(KAKAO_JS_KEY);
+        }
+      } catch (e) {}
+    }
+
+    // 카카오내비 원터치 실행 (좌표 기반)
+    function launchKakaoNavi(idx) {
+      const s = stops[idx];
+      if (!s) return;
+      const destName = `${s.name} ${s.building || ''}`.trim() || s.address;
+      const x = Number(s.lng);
+      const y = Number(s.lat);
+
+      if (window.Kakao && window.Kakao.isInitialized() && window.Kakao.Navi) {
+        try {
+          window.Kakao.Navi.start({
+            name: destName,
+            x: x,
+            y: y,
+            coordType: 'wgs84'
+          });
+          return;
+        } catch (e) {}
+      }
+      // SDK 호출 불가 시 주소 복사 폴백
+      copyStopAddress(idx);
+      showToast("카카오내비 실행 불가: 주소를 클립보드에 복사했습니다.");
+    }
+
+    function launchNextStopNavi() {
+      const nextIdx = stops.findIndex(s => !s.completed);
+      if (nextIdx !== -1) launchKakaoNavi(nextIdx);
+    }
 
     function startLiveClock() {
       const el = document.getElementById('current-clock');
@@ -744,7 +772,7 @@
         bControl.className = "touch-pill flex-1 h-10 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5";
         bSummary.className = "touch-pill flex-1 h-10 rounded-xl bg-[#17233D] text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-800";
         setTimeout(() => {
-          if (leafletMap && mapDisplayState !== 2) leafletMap.invalidateSize(true);
+          if (kakaoMap && mapDisplayState !== 2) kakaoMap.relayout();
         }, 180);
       }
       window.scrollTo(0, 0);
@@ -810,11 +838,6 @@
         if (activeMainTab !== 'control') switchMainTab('control');
         setTimeout(() => focusStopOnMap(nextIdx), 120);
       }
-    }
-
-    function copyNextStopAddress() {
-      const nextIdx = stops.findIndex(s => !s.completed);
-      if (nextIdx !== -1) copyStopAddress(nextIdx);
     }
 
     function completeNextStop() {
@@ -932,6 +955,7 @@
       document.getElementById('msb-name').innerText = `${s.name} ${s.building || ''}`;
       document.getElementById('msb-eta').innerText = s.completed ? `${s.completedAt} 완료` : `${s.etaArrival} 도착`;
       document.getElementById('msb-addr').innerText = s.address;
+      document.getElementById('msb-navi-btn').onclick = () => launchKakaoNavi(idx);
       document.getElementById('msb-copy-btn').onclick = () => copyStopAddress(idx);
       banner.classList.remove('hidden');
     }
@@ -946,7 +970,6 @@
       saveToLocalStorage();
     }
 
-    // 순서 변경 시 0ms 즉시 UI 반영 후, 조작 멈추면 1회만 OSRM 호출
     function scheduleNavigationRouting(shouldFitBounds = false, delay = 900) {
       recalculateWithoutNetwork(true);
       clearTimeout(routeDebounceTimer);
@@ -1157,7 +1180,6 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
-    // 00시·00분 버그 완전 수정 (0을 falsy로 처리하던 오류 제거)
     function parseHHMM(str) {
       const parts = (str || "08:30").split(':').map(Number);
       const h = Number.isNaN(parts[0]) ? 8 : parts[0];
@@ -1180,7 +1202,7 @@
         .trim();
     }
 
-    // ==================== [초고속 순서편집 모달 로직] ====================
+    // ==================== [초고속 순서편집 모달] ====================
     function openReorderModal() {
       const pending = stops.filter(s => !s.completed);
       if (pending.length <= 1) return showToast("순서를 변경할 미완료 배송지가 2곳 이상이어야 합니다.");
@@ -1190,14 +1212,8 @@
       document.getElementById('reorder-modal').classList.remove('hidden');
     }
 
-    function closeReorderModal() {
-      document.getElementById('reorder-modal').classList.add('hidden');
-    }
-
-    function clearReorderPicks() {
-      reorderPickedIds = [];
-      renderReorderModalList();
-    }
+    function closeReorderModal() { document.getElementById('reorder-modal').classList.add('hidden'); }
+    function clearReorderPicks() { reorderPickedIds = []; renderReorderModalList(); }
 
     function toggleReorderPick(id) {
       const idx = reorderPickedIds.indexOf(id);
@@ -1327,12 +1343,12 @@
             }">#${esc(boxBadge)}</span>
           </div>
 
-          <div class="col-span-5 pr-1 cursor-pointer min-w-0" onclick="copyStopAddress(${index})">
+          <div class="col-span-5 pr-1 cursor-pointer min-w-0" onclick="launchKakaoNavi(${index})">
             <div class="font-extrabold text-[12.5px] ${isDone ? 'line-through text-slate-500' : 'text-white'} truncate">
               ${esc(stop.name)} <span class="text-sky-300 font-bold text-[11px]">${esc(stop.building || '')}</span>
             </div>
             <div class="text-[10.5px] text-slate-300 truncate flex items-center gap-1 mt-0.5">
-              <i class="fa-regular fa-copy text-[9.5px] text-sky-400"></i>
+              <i class="fa-solid fa-location-arrow text-[9.5px] text-amber-400"></i>
               <span>${esc(stop.address.replace('제주시 ', ''))}</span>
             </div>
           </div>
@@ -1452,11 +1468,11 @@
           </div>
 
           <div class="grid grid-cols-4 gap-1.5">
-            <button onclick="copyStopTitle(${index})" class="touch-pill h-10 bg-[#17233D] text-slate-200 rounded-xl text-xs font-bold border border-slate-800 flex items-center justify-center gap-1">
-              <i class="fa-regular fa-copy text-slate-400"></i><span>타이틀</span>
+            <button onclick="copyStopAddress(${index})" class="touch-pill h-10 bg-[#17233D] text-slate-200 rounded-xl text-xs font-bold border border-slate-800 flex items-center justify-center gap-1">
+              <i class="fa-regular fa-copy text-slate-400"></i><span>주소복사</span>
             </button>
-            <button onclick="copyStopAddress(${index})" class="touch-pill h-10 bg-sky-500/15 border border-sky-400/40 text-sky-300 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
-              <i class="fa-solid fa-diamond-turn-right text-sky-400"></i><span>내비복사</span>
+            <button onclick="launchKakaoNavi(${index})" class="touch-pill h-10 bg-amber-400/20 border border-amber-400/50 text-amber-300 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
+              <i class="fa-solid fa-location-arrow text-amber-400"></i><span>카카오내비</span>
             </button>
             <a href="${hasValidPhone ? 'tel:' + esc(stop.phone.replace(/[^0-9]/g, '')) : 'javascript:void(0)'}" class="touch-pill h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border ${
               hasValidPhone 
@@ -1479,46 +1495,36 @@
       });
     }
 
-    function copyStopTitle(idx) {
-      const s = stops[idx]; if (!s) return;
-      const txt = `${s.boxNos.join(", ")}번 ${s.name} ${s.building || ''}`.trim();
-      copyToClipboard(txt, "타이틀 복사 완료");
-    }
-
     function copyStopAddress(idx) {
       const s = stops[idx]; if (!s) return;
       const addr = getCleanRoadAddress(s.address);
-      copyToClipboard(addr, `'${addr}' 내비 주소 복사 완료`);
+      copyToClipboard(addr, `'${addr}' 주소 복사 완료`);
     }
 
-    // 지도 초기화 (OSM 기본 + CARTO 자동 폴백으로 빈 지도 방지)
+    // ==================== [카카오맵 초기화 및 렌더링] ====================
     function initMap() {
-      leafletMap = L.map('map', { zoomControl: false }).setView([BASE_DEPOT.lat, BASE_DEPOT.lng], 13);
-      let tileErrorCount = 0;
-      let usingFallback = false;
+      const container = document.getElementById('map');
+      if (typeof kakao === 'undefined' || !kakao.maps) {
+        container.innerHTML = `<div class="h-full w-full flex flex-col items-center justify-center p-4 text-center text-xs text-slate-400 gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg"></i>
+          <b class="text-slate-200">카카오맵을 불러오지 못했습니다.</b>
+          <span>카카오 디벨로퍼스에서 도메인 등록(https://truckguy90.github.io) 및 카카오맵 ON 설정을 확인해 주세요.</span>
+        </div>`;
+        return;
+      }
 
-      const primaryLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      });
-      const fallbackLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
-      });
-
-      primaryLayer.on('tileerror', () => {
-        tileErrorCount++;
-        if (tileErrorCount >= 4 && !usingFallback) {
-          usingFallback = true;
-          leafletMap.removeLayer(primaryLayer);
-          fallbackLayer.addTo(leafletMap);
-        }
+      kakaoMap = new kakao.maps.Map(container, {
+        center: new kakao.maps.LatLng(BASE_DEPOT.lat, BASE_DEPOT.lng),
+        level: 5
       });
 
-      primaryLayer.addTo(leafletMap);
+      if (kakao.maps.services && kakao.maps.services.Geocoder) {
+        kakaoGeocoder = new kakao.maps.services.Geocoder();
+      }
+
       setTimeout(() => {
-        if (leafletMap) leafletMap.invalidateSize(true);
-      }, 350);
+        if (kakaoMap) kakaoMap.relayout();
+      }, 300);
     }
 
     function showMapBanner(idx) {
@@ -1550,16 +1556,16 @@
 
     function focusStopOnMap(idx) {
       const s = stops[idx];
-      if (!s || !leafletMap) return;
+      if (!s || !kakaoMap) return;
       const wasClosed = (mapDisplayState === 2);
       if (wasClosed) setMapMode(0, true);
       showMapBanner(idx);
       scrollMapIntoView();
 
       const focusAction = () => {
-        leafletMap.invalidateSize(true);
-        leafletMap.flyTo([s.lat, s.lng], 16, { duration: 0.45 });
-        if (markers[idx]) markers[idx].openPopup();
+        kakaoMap.relayout();
+        kakaoMap.setLevel(3);
+        kakaoMap.panTo(new kakao.maps.LatLng(s.lat, s.lng));
       };
 
       if (wasClosed) setTimeout(focusAction, 310);
@@ -1567,7 +1573,7 @@
     }
 
     function focusDepotOnMap() {
-      if (!leafletMap) return;
+      if (!kakaoMap) return;
       if (activeMainTab !== 'control') switchMainTab('control');
       const wasClosed = (mapDisplayState === 2);
       if (wasClosed) setMapMode(0, true);
@@ -1575,23 +1581,26 @@
       scrollMapIntoView();
 
       const focusAction = () => {
-        leafletMap.invalidateSize(true);
-        leafletMap.flyTo([BASE_DEPOT.lat, BASE_DEPOT.lng], 15, { duration: 0.45 });
-        if (depotMarker) depotMarker.openPopup();
+        kakaoMap.relayout();
+        kakaoMap.setLevel(4);
+        kakaoMap.panTo(new kakao.maps.LatLng(BASE_DEPOT.lat, BASE_DEPOT.lng));
       };
       if (wasClosed) setTimeout(focusAction, 310);
       else focusAction();
     }
 
     function fitAllMarkers() {
-      if (!leafletMap) return;
+      if (!kakaoMap) return;
       const wasClosed = (mapDisplayState === 2);
       if (wasClosed) setMapMode(0, true);
 
       const fitAction = () => {
-        leafletMap.invalidateSize(true);
-        if (roadPolylineLayer) leafletMap.fitBounds(roadPolylineLayer.getBounds(), { padding: [32, 32] });
-        else leafletMap.flyTo([BASE_DEPOT.lat, BASE_DEPOT.lng], 14, { duration: 0.4 });
+        kakaoMap.relayout();
+        if (lastBounds) kakaoMap.setBounds(lastBounds, 36, 36, 36, 36);
+        else {
+          kakaoMap.setLevel(5);
+          kakaoMap.panTo(new kakao.maps.LatLng(BASE_DEPOT.lat, BASE_DEPOT.lng));
+        }
       };
       if (wasClosed) setTimeout(fitAction, 310);
       else fitAction();
@@ -1632,90 +1641,101 @@
 
       if (!skipAutoFit && mode !== 2) {
         setTimeout(() => {
-          if (!leafletMap) return;
-          leafletMap.invalidateSize(true);
+          if (!kakaoMap) return;
+          kakaoMap.relayout();
           const selIdx = getSelectedStopIndex();
           if (selIdx >= 0 && stops[selIdx]) {
-            leafletMap.setView([stops[selIdx].lat, stops[selIdx].lng], 16);
-          } else if (roadPolylineLayer) {
-            leafletMap.fitBounds(roadPolylineLayer.getBounds(), { padding: [32, 32] });
+            kakaoMap.setLevel(3);
+            kakaoMap.setCenter(new kakao.maps.LatLng(stops[selIdx].lat, stops[selIdx].lng));
+          } else if (lastBounds) {
+            kakaoMap.setBounds(lastBounds, 36, 36, 36, 36);
           }
         }, 300);
       }
     }
 
     function renderMapDisplay(geoJsonRoute, shouldFit = false) {
-      if (!leafletMap) return;
+      if (!kakaoMap) return;
 
-      markers.forEach(m => leafletMap.removeLayer(m));
-      markers = [];
-      if (depotMarker) { leafletMap.removeLayer(depotMarker); depotMarker = null; }
-      if (roadPolylineLayer) { leafletMap.removeLayer(roadPolylineLayer); roadPolylineLayer = null; }
+      mapOverlays.forEach(ov => ov.setMap(null));
+      mapOverlays = [];
+      if (roadPolyline) {
+        roadPolyline.setMap(null);
+        roadPolyline = null;
+      }
 
-      const latlngs = [[BASE_DEPOT.lat, BASE_DEPOT.lng]];
+      const bounds = new kakao.maps.LatLngBounds();
+      const depotPos = new kakao.maps.LatLng(BASE_DEPOT.lat, BASE_DEPOT.lng);
+      bounds.extend(depotPos);
 
-      const depotIcon = L.divIcon({
-        className: 'depot-pin',
-        html: `<div style="background-color: #1E3A8A; color: #FFD43B; width: 30px; height: 30px; border-radius: 9999px; border: 2.5px solid #FFD43B; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,0.45);"><i class="fa-solid fa-warehouse"></i></div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
+      // 거점 핀
+      const depotEl = document.createElement('div');
+      depotEl.innerHTML = `<div style="background:#1E3A8A;color:#FFD43B;width:30px;height:30px;border-radius:9999px;border:2.5px solid #FFD43B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,0.45);cursor:pointer;"><i class="fa-solid fa-warehouse"></i></div>`;
+      depotEl.onclick = () => showToast(`${BASE_DEPOT.name} (출차 ${departureTime})`);
+      const depotOverlay = new kakao.maps.CustomOverlay({
+        position: depotPos,
+        content: depotEl,
+        yAnchor: 0.5,
+        zIndex: 2
       });
-      depotMarker = L.marker([BASE_DEPOT.lat, BASE_DEPOT.lng], { icon: depotIcon }).addTo(leafletMap);
-      depotMarker.bindPopup(`<div style="font-size:12px;"><b style="color:#FFD43B;">${esc(BASE_DEPOT.name)}</b><br><span style="color:#CBD5E1;">출차 기준: ${esc(departureTime)}</span></div>`, {
-        autoPanPaddingTopLeft: [10, 48],
-        autoPanPaddingBottomRight: [10, 76]
-      });
+      depotOverlay.setMap(kakaoMap);
+      mapOverlays.push(depotOverlay);
 
       const nextUncompletedIdx = stops.findIndex(s => !s.completed);
+      const fallbackPath = [depotPos];
 
       stops.forEach((stop, idx) => {
-        const coord = [stop.lat, stop.lng];
-        latlngs.push(coord);
+        const pos = new kakao.maps.LatLng(stop.lat, stop.lng);
+        bounds.extend(pos);
+        fallbackPath.push(pos);
 
         const badgeText = stop.boxNos.join('/');
         const isNext = (!stop.completed && idx === nextUncompletedIdx);
         let pinBg = '#0284C7';
         let pinText = '#FFFFFF';
-        if (stop.completed) { pinBg = '#10B981'; pinText = '#0B1222'; }
-        else if (isNext) { pinBg = '#FFD43B'; pinText = '#0B1222'; }
-        else if (stop.payAmount > 0) { pinBg = '#F59E0B'; pinText = '#0B1222'; }
+        let zIdx = 3;
+        if (stop.completed) { pinBg = '#10B981'; pinText = '#0B1222'; zIdx = 2; }
+        else if (isNext) { pinBg = '#FFD43B'; pinText = '#0B1222'; zIdx = 6; }
+        else if (stop.payAmount > 0) { pinBg = '#F59E0B'; pinText = '#0B1222'; zIdx = 5; }
 
-        const pinIcon = L.divIcon({
-          className: 'custom-pin',
-          html: `<div style="background-color: ${pinBg}; color: ${pinText}; width: 30px; height: 30px; border-radius: 9999px; border: 2.5px solid #0B1222; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,0.45);">${stop.completed ? '✓' : esc(badgeText)}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
+        const pinEl = document.createElement('div');
+        pinEl.innerHTML = `<div style="background:${pinBg};color:${pinText};width:30px;height:30px;border-radius:9999px;border:2.5px solid #0B1222;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,0.45);cursor:pointer;">${stop.completed ? '✓' : esc(badgeText)}</div>`;
+        pinEl.onclick = () => showMapBanner(idx);
 
-        const m = L.marker(coord, { icon: pinIcon }).addTo(leafletMap);
-        m.on('click', () => showMapBanner(idx));
-        
-        m.bindPopup(`
-          <div style="font-size: 12px; line-height: 1.45; min-width: 170px;">
-            <div style="font-weight: 800; color: #38BDF8; font-size: 13px;">#${esc(badgeText)} ${esc(stop.name)}</div>
-            ${stop.building ? `<div style="color: #FFD43B; font-weight: 700; font-size: 11.5px;">${esc(stop.building)}</div>` : ''}
-            <div style="color: #E2E8F0; margin-top: 3px;">${esc(stop.address)}</div>
-            <div style="margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148,178,226,0.2); color: #CBD5E1; font-size: 11px;">
-              도착 예정: <b style="color: #34D399;">${stop.etaArrival}</b> (${stop.stepKm}km · ${stop.finalDriveMinutes}분)
-            </div>
-          </div>
-        `, {
-          autoPanPaddingTopLeft: [10, 48],
-          autoPanPaddingBottomRight: [10, 80]
+        const ov = new kakao.maps.CustomOverlay({
+          position: pos,
+          content: pinEl,
+          yAnchor: 0.5,
+          zIndex: zIdx
         });
-        markers.push(m);
+        ov.setMap(kakaoMap);
+        mapOverlays.push(ov);
       });
 
-      if (geoJsonRoute && geoJsonRoute.coordinates) {
-        roadPolylineLayer = L.geoJSON(geoJsonRoute, {
-          style: { color: '#0284C7', weight: 5, opacity: 0.85, lineJoin: 'round', lineCap: 'round' }
-        }).addTo(leafletMap);
-        if (shouldFit) leafletMap.fitBounds(roadPolylineLayer.getBounds(), { padding: [35, 35] });
-      } else if (latlngs.length > 1) {
-        roadPolylineLayer = L.polyline(latlngs, {
-          color: '#0284C7', weight: 4, dashArray: '6, 8', opacity: 0.85
-        }).addTo(leafletMap);
-        if (shouldFit) leafletMap.fitBounds(roadPolylineLayer.getBounds(), { padding: [35, 35] });
+      if (geoJsonRoute && geoJsonRoute.coordinates && geoJsonRoute.coordinates.length > 1) {
+        const linePath = geoJsonRoute.coordinates.map(c => new kakao.maps.LatLng(c[1], c[0]));
+        roadPolyline = new kakao.maps.Polyline({
+          path: linePath,
+          strokeWeight: 5,
+          strokeColor: '#0284C7',
+          strokeOpacity: 0.85,
+          strokeStyle: 'solid'
+        });
+        roadPolyline.setMap(kakaoMap);
+      } else if (fallbackPath.length > 1) {
+        roadPolyline = new kakao.maps.Polyline({
+          path: fallbackPath,
+          strokeWeight: 4,
+          strokeColor: '#0284C7',
+          strokeOpacity: 0.8,
+          strokeStyle: 'shortdash'
+        });
+        roadPolyline.setMap(kakaoMap);
+      }
+
+      lastBounds = stops.length > 0 ? bounds : null;
+      if (shouldFit && lastBounds && mapDisplayState !== 2) {
+        kakaoMap.setBounds(lastBounds, 36, 36, 36, 36);
       }
     }
 
@@ -1735,7 +1755,6 @@
       recalculateWithoutNetwork();
     }
 
-    // 0ms 즉시 이동 + 시각적 강조 + 백그라운드 경로 갱신
     function moveStop(index, delta) {
       if (stops[index].completed) return;
       let target = index + delta;
@@ -1751,7 +1770,6 @@
       showToast(`#${movedStop.boxNos.join(',')} -> ${target + 1}번째로 이동`);
     }
 
-    // 완료된 하차지 바로 다음(최우선 미완료 자리)으로 즉시 이동
     function promoteToFirst(index) {
       if (stops[index].completed) return;
       const firstUncompleted = stops.findIndex(s => !s.completed);
@@ -1848,7 +1866,7 @@
     }
 
     function copyGeminiPromptTemplate() {
-      const promptTxt = `송장 사진들을 읽어서 아래 JSON 배열 규격으로만 정확히 추출해줘 (설명 없이 1줄 압축 JSON 코드만 출력, 제주도 주소 기준 위도 lat / 경도 lng 추정치 포함):\n[{"boxNos":[1],"name":"수령인또는상호","address":"제주시 도로명주소","building":"동호수또는층","goods":"품목명","quantity":1,"phone":"010-0000-0000","riskTag":"착불또는특이태그","notes":"배송메모","payAmount":0,"lat":33.4851,"lng":126.4818}]`;
+      const promptTxt = `송장 사진들을 읽어서 아래 JSON 배열 규격으로만 정확히 추출해줘 (설명 없이 1줄 압축 JSON 코드만 출력):\n[{"boxNos":[1],"name":"수령인또는상호","address":"제주시 도로명주소","building":"동호수또는층","goods":"품목명","quantity":1,"phone":"010-0000-0000","riskTag":"착불또는특이태그","notes":"배송메모","payAmount":0}]`;
       copyToClipboard(promptTxt, "송장 추출용 프롬프트 복사 완료");
     }
 
@@ -1890,8 +1908,36 @@
       finally { event.target.value = ''; }
     }
 
-    async function resolveStopCoordinates(addressStr, idx) {
+    // 카카오 지오코더 우선 -> 제주 사전 폴백
+    function geocodeByKakao(addressStr) {
+      return new Promise(resolve => {
+        if (!kakaoGeocoder) return resolve(null);
+        const timer = setTimeout(() => resolve(null), 2000);
+        kakaoGeocoder.addressSearch(addressStr, (result, status) => {
+          clearTimeout(timer);
+          if (status === kakao.maps.services.Status.OK && result && result[0]) {
+            resolve({
+              lat: parseFloat(Number(result[0].y).toFixed(6)),
+              lng: parseFloat(Number(result[0].x).toFixed(6))
+            });
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    }
+
+    async function resolveStopCoordinates(addressStr, idx, fallbackLat, fallbackLng) {
       const clean = getCleanRoadAddress(addressStr);
+      const q = clean.startsWith("제주") ? clean : `제주시 ${clean}`;
+
+      const kakaoCoords = await geocodeByKakao(q);
+      if (kakaoCoords) return kakaoCoords;
+
+      if (fallbackLat && fallbackLng && fallbackLat >= 33.0 && fallbackLat <= 33.7 && fallbackLng >= 126.0 && fallbackLng <= 127.1) {
+        return { lat: fallbackLat, lng: fallbackLng };
+      }
+
       for (const item of JEJU_COORD_DICT) {
         if (clean.includes(item.key)) {
           const jitterLat = ((idx % 5) - 2) * 0.00035;
@@ -1899,18 +1945,6 @@
           return { lat: parseFloat((item.lat + jitterLat).toFixed(4)), lng: parseFloat((item.lng + jitterLng).toFixed(4)) };
         }
       }
-
-      try {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 1800);
-        const q = encodeURIComponent(clean.startsWith("제주") ? clean : `제주시 ${clean}`);
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}&limit=1`, { signal: ctrl.signal });
-        clearTimeout(tid);
-        const arr = await res.json();
-        if (arr && arr.length > 0 && arr[0].lat && arr[0].lon) {
-          return { lat: parseFloat(Number(arr[0].lat).toFixed(4)), lng: parseFloat(Number(arr[0].lon).toFixed(4)) };
-        }
-      } catch (e) {}
 
       const angle = (idx * 45) * (Math.PI / 180);
       return {
@@ -1947,12 +1981,7 @@
         }
 
         const address = String(item.address || item.addr || "제주시 노형동").trim();
-        let lat = Number(item.lat), lng = Number(item.lng);
-
-        if (!lat || !lng || lat < 33.0 || lat > 33.7 || lng < 126.0 || lng > 127.1) {
-          const coords = await resolveStopCoordinates(address, i);
-          lat = coords.lat; lng = coords.lng;
-        }
+        const coords = await resolveStopCoordinates(address, i, Number(item.lat), Number(item.lng));
 
         const quantity = Math.max(1, Number(item.quantity || item.qty || boxNos.length || 1));
         const payAmount = Math.max(0, Number(String(item.payAmount || item.chabul || 0).replace(/[^0-9]/g, '')) || 0);
@@ -1968,7 +1997,9 @@
           phone: String(item.phone || item.tel || "").trim(),
           riskTag: item.riskTag ? String(item.riskTag).trim() : null,
           notes: String(item.notes || item.memo || "").trim(),
-          payAmount, lat, lng,
+          payAmount,
+          lat: coords.lat,
+          lng: coords.lng,
           completed: Boolean(item.completed),
           completedAt: item.completedAt || null
         });
@@ -1983,7 +2014,7 @@
       closeJsonImportModal();
 
       await executeNavigationRouting(true);
-      showToast(`총 ${stops.length}개 배송지 세팅 완료`);
+      showToast(`총 ${stops.length}개 배송지 정밀 좌표 세팅 완료`);
     }
 
     function setInputVal(id, val) {
@@ -2066,7 +2097,7 @@
         const addrChanged = (target.address !== address);
         Object.assign(target, { boxNos, name, address, building, goods, quantity, phone, payAmount, riskTag, notes });
         if (addrChanged) {
-          const coords = await resolveStopCoordinates(address, idx);
+          const coords = await resolveStopCoordinates(address, idx, target.lat, target.lng);
           target.lat = coords.lat; target.lng = coords.lng;
         }
         closeStopEditModal();
